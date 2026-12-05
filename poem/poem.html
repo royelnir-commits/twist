@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="style.css">
+<title>Under the sea</title>
+</head>
+<body>
+ 
+<audio id="song" src="Under the Sea.mp3" preload="auto"></audio>
+<div class="animation">
+<div class="animation">
+  <div class="GIF">
+    <div class="sprite"></div>
+  </div>
+</div></div>
+</div>
+
+<div class="container">
+<h1>UNDER THE SEA</h1>
+</div>
+
+
+<div class="karaoke-player">
+  <div class="lyrics-viewport">
+    <div class="lyrics-track" id="lyrics-track"></div>
+  </div>
+</div>
+
+<!--javascript-->
+<script>
+const rawLyrics = [
+
+  // Chorus 1
+  [43.2, 44.3, "Under the sea", "#E412C0", "'Verdana', serif"],/*V*/
+  [45.4, 47.0, "Under the sea", "#B43DC3", "'Courier New', serif"],/*V*/
+  [47.4, 48.7, "Darling its better", "#6492DE", "'Lucida Handwriting', serif"],/*V*/
+  [48.8, 50.0, "down where its wetter", "#21DCF4", "'Copperplate', serif"],/*V*/
+  [50.1, 51.9, "Take it from me", "#E412C0", "'Verdana', serif"],/*V*/
+];
+const lyricsData = rawLyrics.map(([start, end, text, color = "#ffffff", font = "sans-serif"]) => {
+  const words = text.split(/\s+/);
+  const totalChars = words.reduce((sum, w) => sum + w.length, 0);
+  const lineDuration = end - start;
+  let cursor = start;
+
+  const wordObjects = words.map((word) => {
+    const wordDuration = (word.length / totalChars) * lineDuration;
+    const obj = {
+      text: word,
+      start: cursor,
+      end: cursor + wordDuration
+    };
+    cursor += wordDuration;
+    return obj;
+  });
+
+  return { start, end, color, font, words: wordObjects };
+});
+
+const track = document.getElementById("lyrics-track");
+
+
+
+const lineElements = lyricsData.map((line) => {
+  const lineEl = document.createElement("div");
+  lineEl.className = "lyric-line";
+  lineEl.style.setProperty("--line-color", line.color);
+  lineEl.style.fontFamily = line.font;
+
+  const wordEls = line.words.map((word) => {
+    const span = document.createElement("span");
+    span.className = "lyric-word";
+    span.textContent = word.text;
+    lineEl.appendChild(span);
+    lineEl.append(" ");
+    return { el: span, ...word };
+  });
+
+  track.appendChild(lineEl);
+  return { el: lineEl, start: line.start, end: line.end, words: wordEls };
+});
+
+
+const audio = document.getElementById("song");
+
+const FIRST_LINE_IN_SONG = 30;   
+const SONG_END = 39;            
+
+const lyricsStart = rawLyrics[0][0];
+const lyricsEnd = rawLyrics[rawLyrics.length - 1][1];
+const LOOP_LEN = SONG_END - FIRST_LINE_IN_SONG;  
+const clockStart = performance.now();
+let unlocked = false;
+
+
+if (lyricsEnd - lyricsStart > LOOP_LEN) {
+  console.warn("The lyrics last " + (lyricsEnd - lyricsStart).toFixed(1) +
+    " s but only " + LOOP_LEN + " s are played (" + FIRST_LINE_IN_SONG + " to " + SONG_END +
+    "). The last lines will be cut off. Raise SONG_END.");
+}
+
+
+function lyricTime(now) {
+  return lyricsStart + (((now - clockStart) / 1000) % LOOP_LEN);
+}
+
+function songTime(t) {
+  return FIRST_LINE_IN_SONG + (t - lyricsStart);
+}
+
+function startAudio() {
+  audio.muted = false;
+  audio.currentTime = songTime(lyricTime(performance.now()));
+  audio.play().then(() => {
+    unlocked = true;                      
+  }).catch(() => {
+    audio.muted = true;                 
+    audio.play().catch(() => {});
+  });
+}
+
+function unlock() {
+  if (unlocked) return;
+  audio.muted = false;
+  audio.currentTime = songTime(lyricTime(performance.now()));
+  audio.play().then(() => {
+    unlocked = true;
+    ["pointerdown", "click", "keydown", "touchstart"].forEach(e =>
+      document.removeEventListener(e, unlock));
+  }).catch(() => {});
+}
+
+startAudio();
+["pointerdown", "click", "keydown", "touchstart"].forEach(e =>
+  document.addEventListener(e, unlock));
+
+
+["canplay", "canplaythrough"].forEach(e => audio.addEventListener(e, () => { if (!unlocked) startAudio(); }));
+window.addEventListener("pageshow", () => { if (!unlocked) startAudio(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !unlocked) startAudio(); });
+
+function getCurrentTime(now) {
+  const t = lyricTime(now);
+  
+  if (!audio.paused && !audio.error) {
+    const wanted = songTime(t);
+    if (Math.abs(audio.currentTime - wanted) > 0.3) audio.currentTime = wanted;
+  }
+  return t;
+}
+function syncKaraoke(now) {
+ 
+  const currentTime = getCurrentTime(now);
+
+  lineElements.forEach((line) => {
+    const isLineActive = currentTime >= line.start && currentTime <= line.end;
+    line.el.classList.toggle("active", isLineActive);
+
+    if (isLineActive) {
+      const offset = line.el.offsetTop - 90;
+      track.style.transform = `translateY(-${offset}px)`;
+    }
+
+    line.words.forEach((word) => {
+      if (currentTime < word.start) {
+        word.el.style.setProperty("--progress", "0%");
+      } else if (currentTime > word.end) {
+        word.el.style.setProperty("--progress", "100%");
+      } else {
+        const progress = ((currentTime - word.start) / (word.end - word.start)) * 100;
+        word.el.style.setProperty("--progress", `${progress}%`);
+      }
+  });
+  });
+
+  requestAnimationFrame(syncKaraoke);
+}
+  
+requestAnimationFrame(syncKaraoke);
+
+</script>
+<script src="treasure chest.Js"></script>
+</body>
+</html>
+

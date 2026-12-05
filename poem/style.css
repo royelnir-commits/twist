@@ -1,0 +1,423 @@
+/* =====================================================
+   UNDER THE SEA - karaoke page (v2, rebuilt)
+   Works with these elements from your HTML:
+   .animation > .GIF
+   .container > h1, h2
+   .karaoke-player > .lyrics-viewport > .lyrics-track
+   .lyric-line (.active) > .lyric-word
+   ===================================================== */
+
+:root {
+  --surface: #1590b5;
+  --mid: #0a4d7a;
+  --deep: #03162e;
+  --coral: #ff6f59;
+  --sun: #ffd166;
+  --aqua: #7ff0ff;
+  --pearl: #fdf6ec;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* the water: lighter at the top, darker at the bottom */
+html {
+  min-height: 100%;
+  background-color: var(--deep);
+  background-image: linear-gradient(180deg, var(--surface), var(--mid) 45%, var(--deep));
+  background-attachment: fixed;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.5rem 1rem 6rem;
+  overflow-x: hidden;
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  color: var(--pearl);
+}
+
+/* =====================================================
+   SCENERY - fixed to the screen, always behind the content
+   (scenery = z-index 0, content = z-index 1)
+   ===================================================== */
+
+/* sandy seabed */
+html::before {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16vh;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 90% at 18% 100%, #e6c88c 0 98%, transparent 100%),
+    radial-gradient(ellipse 45% 70% at 62% 100%, #dcb878 0 98%, transparent 100%),
+    radial-gradient(ellipse 30% 80% at 100% 100%, #e6c88c 0 98%, transparent 100%),
+    linear-gradient(to top, #b58d4a 0 35%, transparent 35%);
+}
+
+/* sunlight rays */
+html::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: -150px;
+  right: -150px;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.10) 0 40px,
+    transparent 40px 150px
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%);
+  mask-image: linear-gradient(to bottom, #000, transparent 75%);
+  animation: rays 12s ease-in-out infinite alternate;
+}
+@keyframes rays {
+  from { transform: translateX(-70px) skewX(-4deg); opacity: 0.6; }
+  to   { transform: translateX(70px) skewX(4deg);   opacity: 1; }
+}
+
+/* bubbles rising */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  bottom: -80px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  animation: bubble-up 10s linear infinite;
+}
+body::before {
+  left: 8%;
+  width: 36px;
+  height: 36px;
+  box-shadow: 90px 60px 0 -8px rgba(255, 255, 255, 0.25),
+              -30px 130px 0 -12px rgba(255, 255, 255, 0.2);
+}
+body::after {
+  right: 10%;
+  width: 64px;
+  height: 64px;
+  animation-duration: 14s;
+  animation-delay: 3s;
+  box-shadow: -120px 80px 0 -22px rgba(255, 255, 255, 0.25),
+              50px 150px 0 -28px rgba(255, 255, 255, 0.2);
+}
+@keyframes bubble-up {
+  0%   { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  15%  { opacity: 1; }
+  50%  { transform: translate(25px, -55vh) scale(1); }
+  100% { transform: translate(-20px, -115vh) scale(1.2); opacity: 0; }
+}
+
+/* seaweed on both sides (skew keeps the bottom attached to the sand) */
+.animation::before {
+  content: "";
+  position: fixed;
+  left: 3vw;
+  bottom: 6vh;
+  width: 16px;
+  height: 170px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 100px 100px 0 0;
+  background: #2e8b57;
+  transform-origin: bottom center;
+  box-shadow:
+    30px 25px 0 -2px #3cb371,
+    58px -20px 0 0 #1f6f45,
+    calc(94vw - 20px) 0 0 0 #2e8b57,
+    calc(94vw - 50px) 30px 0 -2px #3cb371,
+    calc(94vw - 80px) -25px 0 0 #1f6f45;
+  animation: seaweed 5s ease-in-out infinite alternate;
+}
+@keyframes seaweed {
+  from { transform: skewX(-7deg); }
+  to   { transform: skewX(7deg); }
+}
+
+/* a fish swimming across the screen */
+.animation::after {
+  content: "";
+  position: fixed;
+  top: 28%;
+  left: 0;
+  width: 90px;
+  height: 44px;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 38%, #000 0 3px, transparent 4px),
+    linear-gradient(90deg, #ff9f43, var(--coral));
+  clip-path: polygon(
+    0 50%, 10% 28%, 30% 10%, 55% 8%, 72% 25%, 78% 40%,
+    100% 8%, 100% 92%, 78% 60%, 72% 75%, 55% 92%, 30% 90%, 10% 72%
+  );
+  animation: swim 20s linear -7s infinite;
+}
+@keyframes swim {
+  0%   { transform: translate(105vw, 0); }
+  25%  { transform: translate(78vw, -22px); }
+  50%  { transform: translate(52vw, 12px); }
+  75%  { transform: translate(26vw, -18px); }
+  100% { transform: translate(-130px, 6px); }
+}
+
+/* =====================================================
+   CONTENT (z-index 1 so it is always above the scenery)
+   ===================================================== */
+
+.animation {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* picture area - replace later with your own picture:
+   background: url("your-file.gif") center / contain no-repeat; */
+.GIF {
+  position: relative;
+  z-index: 1;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 30px rgba(255, 255, 255, 0.35), 0 0 30px rgba(127, 240, 255, 0.5);
+  animation: float 4s ease-in-out infinite alternate;
+}
+@keyframes float {
+  from { transform: translateY(0) rotate(-4deg); }
+  to   { transform: translateY(-16px) rotate(4deg); }
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.container h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.2rem, 9vw, 4.6rem);
+  letter-spacing: 0.03em;
+  background: linear-gradient(90deg, var(--aqua), #ffffff, var(--sun), var(--aqua));
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(3, 22, 46, 0.7));
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer {
+  to { background-position: 250% 0; }
+}
+
+.container h2 {
+  margin-top: 0.4rem;
+  font-size: clamp(1rem, 3vw, 1.45rem);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--sun);
+  text-shadow: 0 2px 8px rgba(3, 22, 46, 0.8);
+  animation: wave-text 3s ease-in-out infinite;
+}
+@keyframes wave-text {
+  0%, 100% { transform: translateX(-8px) skewX(-3deg); }
+  50%      { transform: translateX(8px) skewX(3deg); }
+}
+
+/* karaoke box styled like a submarine porthole */
+.karaoke-player {
+  position: relative;
+  z-index: 1;
+  width: min(94vw, 760px);
+  border: 8px solid #c9a24a;
+  border-radius: 28px;
+  background: rgba(3, 22, 46, 0.65);
+  box-shadow:
+    inset 0 0 35px rgba(127, 240, 255, 0.25),
+    0 0 0 3px #7a5c1e,
+    0 12px 30px rgba(3, 22, 46, 0.6);
+  overflow: hidden;
+}
+
+.lyrics-viewport {
+  position: relative;
+  height: 270px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
+}
+
+/* IMPORTANT for your JS: position relative = offsetTop is measured from the
+   track, and the top padding (at least 90px) lets the first line scroll into place */
+.lyrics-track {
+  position: relative;
+  padding: 100px 1rem 200px;
+  text-align: center;
+  transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.lyric-line {
+  /* one font for ALL lyrics. !important is needed because the JS sets a
+     different font on each line, and inline styles beat normal CSS */
+  font-family: "Trebuchet MS", Arial, sans-serif !important;
+  font-weight: 700;
+  padding: 0.45rem 0.5rem;
+  font-size: clamp(1.15rem, 3.6vw, 1.9rem);
+  line-height: 1.35;
+  opacity: 0.4;
+  transform: scale(0.92);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.lyric-line.active {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+/* each word fills with the line colour as your JS moves --progress from 0% to 100% */
+.lyric-word {
+  display: inline-block;
+  --progress: 0%;
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--line-color, #ffffff) var(--progress),
+    rgba(255, 255, 255, 0.4) var(--progress)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* =====================================================
+   REDUCED MOTION + PHONES
+   ===================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html::after,
+  body::before,
+  body::after,
+  .animation::before,
+  .animation::after,
+  .GIF,
+  .container h1,
+  .container h2 {
+    animation: none;
+  }
+  /* a still fish and still bubbles would look odd, so hide them */
+  body::before,
+  body::after,
+  .animation::after {
+    display: none;
+  }
+  .lyrics-track { transition: none; }
+}
+
+@media (max-width: 480px) {
+  .GIF { width: 150px; height: 150px; }
+  .lyrics-viewport { height: 240px; }
+  .animation::before { height: 120px; }
+  .animation::after { width: 60px; height: 30px; }
+}
+
+
+/* =====================================================
+   MUSIC BUTTON (add this to the end of style.css)
+   ===================================================== */
+.play-btn {
+  position: relative;
+  z-index: 1;
+  padding: 0.8rem 1.8rem;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--deep);
+  background: linear-gradient(180deg, var(--sun), #ff9f43);
+  border: 3px solid #c9a24a;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(3, 22, 46, 0.5);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.play-btn:hover {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 10px 20px rgba(3, 22, 46, 0.55);
+}
+.play-btn:active {
+  transform: scale(0.97);
+}
+.play-btn:focus-visible {
+  outline: 3px solid var(--aqua);
+  outline-offset: 3px;
+}
+
+/* =====================================================
+   SPRITE INSIDE THE BUBBLE (the fish "figure")
+   sprite-cutout.png = the fish cut out of the video frames and lined up,
+   so the body stays in place and only the mouth/fins move.
+   11 frames in one row, every frame 156 x 116 px, transparent background.
+   The frames play forward and then backward, so there is no jump when the
+   loop restarts.
+   HTML: <div class="GIF"><div class="sprite"></div></div>
+   ===================================================== */
+.GIF {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;            /* keeps the sprite inside the round bubble */
+}
+
+.sprite {
+  width: 156px;               /* size of ONE frame */
+  height: 116px;
+  flex: none;
+  background-image: url("sprite-cutout.png");
+  background-repeat: no-repeat;
+  background-size: 1716px 116px;
+  background-position: 0 0;
+  /* steps(1) = each frame stays still until the next one: no blending, no sliding */
+  animation: sprite-play 1.2s steps(1, end) infinite;   /* 1.2s = one full back-and-forth */
+}
+
+@keyframes sprite-play {
+  0% { background-position: -0px 0; }
+  5% { background-position: -156px 0; }
+  10% { background-position: -312px 0; }
+  15% { background-position: -468px 0; }
+  20% { background-position: -624px 0; }
+  25% { background-position: -780px 0; }
+  30% { background-position: -936px 0; }
+  35% { background-position: -1092px 0; }
+  40% { background-position: -1248px 0; }
+  45% { background-position: -1404px 0; }
+  50% { background-position: -1560px 0; }
+  55% { background-position: -1404px 0; }
+  60% { background-position: -1248px 0; }
+  65% { background-position: -1092px 0; }
+  70% { background-position: -936px 0; }
+  75% { background-position: -780px 0; }
+  80% { background-position: -624px 0; }
+  85% { background-position: -468px 0; }
+  90% { background-position: -312px 0; }
+  95% { background-position: -156px 0; }
+  100% { background-position: 0 0; }
+}
+html, body {
+  cursor: url("fish-cursor.png") 0 27, auto;
+}
+
+a, button {
+  cursor: url("fish-cursor.png") 0 27, pointer;
+}
