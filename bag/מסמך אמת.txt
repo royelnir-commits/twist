@@ -1,0 +1,24 @@
+Bag Inventory (מסמך אמת: תיק החפצים #
+make a pond shore with the title "a day at the shore, catfish fishing" and put 5 place holders for photos ill change later to photos of my chosing. on the side there should be a cooler and you can drag the photos into it, when you drag a photo in or out of the cooler its gone from the pond or the cooler. also there should be a fish counter on the cooler and on the shore detailing how many fish are in either place at any givem moment  **:AI-הנחיה ל** <
+
+.לקוח בלבד
+דיג ספמנונים/צידנית
+דיג ספמנונים, המשתמש הוא דיג שסיים יום דיג באגם ועכשיו נותר לו לארוז את הדגים שתפס בצידנית
+הומוריסטי/ רגוע
+(CSS (התפאורה והעיצוב 2. ##
+פלטת צבעים של כחול וצהוב כדי לדמות חוף אגם פסאורלי
+**:מבנה המסך** -
+.חלק עליון: כותרת התיק ומשפט פתיחה קצר - 
+אזור חפצים זמינים: חמישה תמונות של שאבחר בעצמי  -
+.אזור התיק: צידנית בצד ימין של המסךק -
+.אזור חיווי: שורת מצב שמציגה כמה חפצים יש בתיק והודעה קצרה כשהתיק מתעדכן -
+
+**:איך ממלאים את התיק** -
+גרירה ק( על חפץ באזור החפצים הזמינים מעבירה אותו אל אזור התיק ומעדכנת את -
+.מונה החפצים
+.[אופציונלי: לחיצה נוספת על חפץ בתוך התיק מחזירה אותו לאזור החפצים הזמינים] -
+[לדוגמה: הגבלת התיק לעד 6 חפצים] -
+AI-כללי עבודה ל 4. ##
+.עבוד איתי שלב אחר שלב; בצע בכל פעם רק את השלב שאני מבקש -
+כדי שאוכל להבין את JavaScript-הוסף הערות קצרות בעברית מעל פונקציות מרכזיות ב -
+.הקוד
