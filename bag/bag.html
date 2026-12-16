@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#78b8b2">
+  <title>A day by the shore - catfish fishing</title>
+  <link rel="stylesheet" href="fish.css">
+</head>
+<body>
+  <main class="shore">
+    <section class="scene" id="scene" aria-label="A pond shore with five fish photos">
+      <header class="scene-heading">
+        <h1 id="page-title">A day by the shore - catfish fishing</h1>
+        <p>You have been fishing all day, time to collect your fish.</p>
+      </header>
+
+      <p class="photo-count" id="photo-count" aria-live="polite">5 fish on shore</p>
+      <div class="photo-grid" id="photo-grid" aria-label="Fish photos you can drag into the cooler"></div>
+
+      <aside class="cooler-side">
+        <p class="eyebrow">YOUR POND-SIDE STASH</p>
+        <button class="cooler" id="cooler-button" type="button" aria-haspopup="dialog" aria-controls="inventory-dialog">
+          <span class="cooler-handle" aria-hidden="true"></span>
+          <span class="cooler-lid" aria-hidden="true"><span></span></span>
+          <span class="cooler-body">
+            <span class="cooler-badge"><span aria-hidden="true">✳</span> THE COOLER</span>
+            <span class="cooler-hint">Click to open</span>
+            <span class="cooler-count" id="inventory-count">0 fish inside</span>
+          </span>
+        </button>
+        <p class="drop-hint">Drag a photo here to tuck it away.</p>
+        <p class="drop-status" id="drop-status" aria-live="polite"></p>
+      </aside>
+      <span class="shore-grass shore-grass-left" aria-hidden="true"></span>
+      <span class="shore-grass shore-grass-right" aria-hidden="true"></span>
+    </section>
+  </main>
+
+  <dialog class="inventory-dialog" id="inventory-dialog" aria-labelledby="inventory-title">
+    <div class="dialog-heading">
+      <div>
+        <p class="eyebrow">YOUR LITTLE STASH</p>
+        <h2 id="inventory-title">Inside the cooler <span id="dialog-count">(0)</span></h2>
+      </div>
+      <button class="close-button" id="close-dialog" type="button" aria-label="Close cooler">×</button>
+    </div>
+    <div class="inventory-grid" id="inventory-grid" aria-live="polite"></div>
+    <p class="inventory-empty" id="inventory-empty">Nothing tucked away just yet. Drag a photo into the cooler to save it here.</p>
+    <div class="dialog-footer">
+      <span>Only you can see what's in your cooler.</span>
+      <button class="done-button" id="done-button" type="button">Back to the pond</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      var scene = document.getElementById("scene");
+      var photoGrid = document.getElementById("photo-grid");
+      var photoCount = document.getElementById("photo-count");
+      var cooler = document.getElementById("cooler-button");
+      var inventoryDialog = document.getElementById("inventory-dialog");
+      var inventoryGrid = document.getElementById("inventory-grid");
+      var inventoryEmpty = document.getElementById("inventory-empty");
+      var inventoryCount = document.getElementById("inventory-count");
+      var dialogCount = document.getElementById("dialog-count");
+      var dropStatus = document.getElementById("drop-status");
+      var photos = [
+        { id: "catfish-1", src: "catfish1.jpg" },
+        { id: "catfish-2", src: "catfish 2.jfif" },
+        { id: "catfish-3", src: "catfish 3.jfif" },
+        { id: "catfish-4", src: "catfish 4.jfif" },
+        { id: "catfish-5", src: "catfish 5.jfif" }
+      ];
+      var inventory = [];
+
+      function updateCounts() {
+        var shoreCount = photos.length - inventory.length;
+        photoCount.textContent = shoreCount + " fish on shore";
+        inventoryCount.textContent = inventory.length + " fish inside";
+        dialogCount.textContent = "(" + inventory.length + ")";
+        inventoryEmpty.hidden = inventory.length > 0;
+      }
+
+      function makeDraggable(element, photo) {
+        element.draggable = true;
+        element.dataset.photoId = photo.id;
+        element.addEventListener("dragstart", function (event) {
+          event.dataTransfer.setData("text/plain", photo.id);
+          event.dataTransfer.effectAllowed = "move";
+          element.classList.add("is-dragging");
+        });
+        element.addEventListener("dragend", function () {
+          element.classList.remove("is-dragging");
+          cooler.classList.remove("is-over");
+        });
+      }
+
+      function renderPhotos() {
+        photoGrid.replaceChildren();
+        photos.forEach(function (photo, index) {
+          if (inventory.indexOf(photo) !== -1) {
+            return;
+          }
+
+          var card = document.createElement("article");
+          card.className = "photo-card photo-card--" + (index + 1);
+          if (photo.position) {
+            card.style.left = photo.position.left + "%";
+            card.style.top = photo.position.top + "%";
+          }
+          makeDraggable(card, photo);
+
+          var image = document.createElement("img");
+          image.src = photo.src;
+          image.alt = "Fish photo " + (index + 1);
+          image.draggable = false;
+
+          card.appendChild(image);
+          photoGrid.appendChild(card);
+        });
+      }
+
+      function renderInventory() {
+        inventoryGrid.replaceChildren();
+        inventory.forEach(function (photo) {
+          var card = document.createElement("div");
+          card.className = "inventory-card";
+          makeDraggable(card, photo);
+
+          var image = document.createElement("img");
+          image.src = photo.src;
+          image.alt = "Fish from the shore";
+          image.draggable = false;
+
+          card.appendChild(image);
+          inventoryGrid.appendChild(card);
+        });
+        updateCounts();
+      }
+
+      cooler.addEventListener("click", function () {
+        renderInventory();
+        if (!inventoryDialog.open) {
+          inventoryDialog.show();
+        }
+      });
+      document.getElementById("close-dialog").addEventListener("click", function () {
+        inventoryDialog.close();
+      });
+      document.getElementById("done-button").addEventListener("click", function () {
+        inventoryDialog.close();
+      });
+
+      cooler.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        cooler.classList.add("is-over");
+      });
+      cooler.addEventListener("dragleave", function (event) {
+        if (!cooler.contains(event.relatedTarget)) {
+          cooler.classList.remove("is-over");
+        }
+      });
+      cooler.addEventListener("drop", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        cooler.classList.remove("is-over");
+        var id = event.dataTransfer.getData("text/plain");
+        var photo = photos.find(function (item) { return item.id === id; });
+        if (photo && !inventory.some(function (item) { return item.id === id; })) {
+          inventory.push(photo);
+          dropStatus.textContent = "Tucked away in the cooler.";
+          renderPhotos();
+          renderInventory();
+          updateCounts();
+        }
+      });
+
+      scene.addEventListener("dragover", function (event) {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+      });
+      scene.addEventListener("drop", function (event) {
+        if (event.target.closest(".cooler") || inventoryDialog.contains(event.target)) {
+          return;
+        }
+
+        event.preventDefault();
+        var id = event.dataTransfer.getData("text/plain");
+        var photo = photos.find(function (item) { return item.id === id; });
+        if (!photo) {
+          return;
+        }
+
+        var bounds = scene.getBoundingClientRect();
+        var cardWidth = Math.min(176, Math.max(105, window.innerWidth * .14));
+        var cardHeight = Math.min(150, Math.max(100, window.innerWidth * .12));
+        photo.position = {
+          left: Math.max(0, Math.min(100 - cardWidth / bounds.width * 100, (event.clientX - bounds.left - cardWidth / 2) / bounds.width * 100)),
+          top: Math.max(0, Math.min(100 - cardHeight / bounds.height * 100, (event.clientY - bounds.top - cardHeight / 2) / bounds.height * 100))
+        };
+        inventory = inventory.filter(function (item) { return item.id !== id; });
+        dropStatus.textContent = "Photo placed back on shore.";
+        renderPhotos();
+        renderInventory();
+      });
+
+      renderPhotos();
+      updateCounts();
+    }());
+  </script>
+</body>
+</html>
