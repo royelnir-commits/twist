@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Room Intro</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { overflow:hidden; background:#000; font-family:'Special Elite', Courier, monospace; }
+  input { position:fixed; opacity:0; pointer-events:none; }
+  .scene { position:fixed; inset:0; visibility:hidden; opacity:0; cursor:pointer;
+           transition:opacity .9s, visibility .9s; }
+  #s1:checked ~ #a, #s2:checked ~ #b, #s3:checked ~ #c, #s4:checked ~ #d { visibility:visible; opacity:1; }
+  svg { position:absolute; inset:0; width:100%; height:100%; }
+  p { position:absolute; top:7vh; left:50%; transform:translateX(-50%); width:min(90%,640px);
+      text-align:center; font-size:clamp(20px,3.2vw,32px); line-height:1.5;
+      color:#fff; background:rgba(0,0,0,.65); padding:18px 22px; border-radius:8px; }
+  small { position:absolute; bottom:3vh; right:4vw; color:#fff; font-size:15px;
+          text-shadow:0 0 6px #000; }
+
+  #a { background:radial-gradient(circle at 50% 60%, #ffd9e8, #ff77ab); }
+  #a p { background:#fff; color:#8a1749; }
+  #b { background:linear-gradient(#3b1420, #7a3524 70%, #2a120c); }
+  #c { background:#000; }
+  #d { background:
+        radial-gradient(circle at 50% 30%, transparent, #000 85%),
+        repeating-linear-gradient(0deg, transparent 0 46px, #0e0d0c 46px 52px),
+        repeating-linear-gradient(90deg, #3a342e 0 110px, #0e0d0c 110px 116px); }
+  .bars { position:absolute; inset:0;
+        background:repeating-linear-gradient(90deg, transparent 0 9vw,
+          #111 9vw, #8d9096 calc(9vw + 8px), #111 calc(9vw + 20px));
+        filter:drop-shadow(8px 0 8px #000); }
+  .rail { position:absolute; left:0; right:0; height:24px; top:33%;
+        background:linear-gradient(#111,#777c82,#111); }
+  .rail + .rail { top:76%; }
+  #d p { z-index:2; background:rgba(0,0,0,.85); }
+
+  #s5:checked ~ #game { visibility:visible; opacity:1; }
+  #game { cursor:default; user-select:none; -webkit-user-select:none; touch-action:none;
+    background:repeating-linear-gradient(0deg,transparent 0 46px,#0e0d0c 46px 52px),#2c2723; }
+  .click { cursor:pointer; }
+  .gone { display:none; }
+  .bar, .shine { stroke:#1c1d20; stroke-width:22; fill:none; pointer-events:none; }
+  .shine { stroke:#777c84; stroke-width:6; }
+  #door { transform-origin:235px 0; transition:transform 1.9s ease-in-out 1.1s; }
+  #door.open { transform:scaleX(.08); }
+  #keys { transition:transform .6s ease-in; }
+  #keys.fallen { transform:translateY(235px); }
+  #msg { position:absolute; top:5vh; left:50%; transform:translateX(-50%); width:max-content;
+    max-width:90%; padding:14px 22px; background:#000d; color:#fff; border:2px solid #aaa;
+    border-radius:8px; font-size:22px; text-align:center; }
+  #bag, #inv { position:absolute; right:16px; z-index:3; border:3px solid #c9a227;
+    background:#2a1d10; border-radius:12px; }
+  #bag { bottom:16px; width:68px; height:68px; font-size:36px; cursor:pointer; }
+  #inv { bottom:94px; display:flex; gap:8px; padding:10px; min-width:180px; min-height:92px;
+    color:#fff; align-items:center; justify-content:center; }
+  .item { font:40px serif; width:68px; height:68px; background:#0006; border:1px solid #888;
+    border-radius:8px; cursor:grab; touch-action:none; }
+  #ghost { position:fixed; z-index:5; font:60px serif; transform:translate(-50%,-50%);
+    pointer-events:none; }
+  [hidden] { display:none !important; }
+  .shake { animation:shake .45s linear; }
+  @keyframes shake { 20%,60% { transform:translateX(-5px); } 40%,80% { transform:translateX(5px); } }
+  #start { position:fixed; inset:0; z-index:10; border:0; background:#ff9ec4; color:#8a1749;
+    font:32px 'Special Elite', monospace; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<input type="radio" name="s" id="s1" checked autofocus>
+<input type="radio" name="s" id="s2">
+<input type="radio" name="s" id="s3">
+<input type="radio" name="s" id="s4">
+<input type="radio" name="s" id="s5">
+
+<!-- 1: pink, hearts, hand with phone -->
+<label class="scene" id="a" for="s2">
+  <svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMax meet">
+    <rect x="125" y="230" width="150" height="290" rx="24" fill="#2b2230"/>
+    <rect x="135" y="248" width="130" height="250" rx="10" fill="#fff0f6"/>
+    <path id="h" d="M200 390C150 355 165 310 200 338C235 310 250 355 200 390Z" fill="#ff3d7f"/>
+    <text x="200" y="430" text-anchor="middle" font-size="18" fill="#8a1749">It's a date!</text>
+    <path d="M120 600L125 500Q85 440 108 405Q132 405 140 470L165 535L250 540L285 600Z" fill="#e8ac88"/>
+    <g stroke="#e8ac88" stroke-width="28" stroke-linecap="round">
+      <path d="M284 370h-18M288 410h-22M288 450h-22M280 490h-20"/>
+    </g>
+  </svg>
+  <svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" fill="#fff" opacity=".7">
+    <use href="#h" transform="translate(-130 -130)" style="fill:#fff"/>
+    <path d="M330 250c-40-28-28-64 0-42 28-22 40 14 0 42zM60 300c-25-18-18-40 0-26 18-14 25 8 0 26zM345 500c-30-21-21-48 0-31 21-17 30 10 0 31zM50 540c-35-25-25-55 0-36 25-19 35 11 0 36z"/>
+  </svg>
+  <p>You got a date with a beautiful person.</p>
+  <small>Click to continue</small>
+</label>
+
+<!-- 2: restaurant bar, hand with glass -->
+<label class="scene" id="b" for="s3">
+  <svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice">
+    <g fill="#ffd27a">
+      <path d="M50 0h4v150h-4zM346 0h4v150h-4z" fill="#000"/>
+      <circle cx="52" cy="165" r="18"/><circle cx="348" cy="165" r="18"/>
+      <circle cx="52" cy="165" r="55" opacity=".18"/><circle cx="348" cy="165" r="55" opacity=".18"/>
+    </g>
+    <path d="M0 300h400v10H0zM0 385h400v10H0z" fill="#20100a"/>
+    <g stroke-width="22" stroke-dasharray="65 0">
+      <path d="M30 300v-60M95 300v-50M310 300v-65M370 300v-50" stroke="#3f7a52"/>
+      <path d="M62 385v-55M135 300v-55M270 300v-55M340 385v-60" stroke="#b5762a"/>
+      <path d="M25 385v-48M375 385v-52M105 385v-60" stroke="#7b2f45"/>
+    </g>
+    <rect y="460" width="400" height="140" fill="#4a2415"/>
+    <rect y="450" width="400" height="16" fill="#a8683c"/>
+  </svg>
+  <svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMax meet">
+    <path d="M148 330h104l-15 160h-74z" fill="#fff" opacity=".25" stroke="#fff" stroke-width="3"/>
+    <path d="M155 380h90l-10 104h-70z" fill="#d9315b"/>
+    <circle cx="245" cy="332" r="22" fill="#ffb52e"/>
+    <path d="M215 290l-20 170" stroke="#eee" stroke-width="6"/>
+    <path d="M400 600L300 600Q235 540 190 500Q150 490 160 465L260 440Q330 480 400 540Z" fill="#d99b76"/>
+    <g stroke="#e8ac88" stroke-width="25" stroke-linecap="round">
+      <path d="M255 410h-60M258 440h-70M262 470h-65"/>
+    </g>
+  </svg>
+  <p>You go and meet them at a nice restaurant and the waiter tells you your date is in the bathroom but ordered a drink for you.</p>
+  <small>Click to continue</small>
+</label>
+
+<!-- 3: blackout -->
+<label class="scene" id="c" for="s4">
+  <p style="top:40vh; background:none">You drink it and the world turns black.</p>
+  <small>Click to continue</small>
+</label>
+
+<!-- 4: basement behind bars -->
+<label class="scene" id="d" for="s5">
+  <div class="bars"></div>
+  <div class="rail"></div>
+  <div class="rail"></div>
+  <p>You wake up in a cage in a basement, you have no idea what happened but you have to escape.</p>
+  <small>Click to begin</small>
+</label>
+
+
+<div class="scene" id="game">
+  <svg viewBox="0 0 800 500" overflow="visible">
+    <rect x="-2000" y="-2000" width="4800" height="2330" fill="#35302b"/>
+    <path d="M-2000 60H2800M-2000 150H2800M-2000 240H2800" stroke="#24201d" stroke-width="4"/>
+    <rect x="-2000" y="330" width="4800" height="2200" fill="#4a3a2c"/>
+    <path d="M-580 330L-5200 1300M-510 330L-4800 1300M-440 330L-4400 1300M-370 330L-4000 1300M-300 330L-3600 1300M-230 330L-3200 1300M-160 330L-2800 1300M-90 330L-2400 1300M-20 330L-2000 1300M50 330L-1600 1300M120 330L-1200 1300M190 330L-800 1300M260 330L-400 1300M330 330L0 1300M400 330L400 1300M470 330L800 1300M540 330L1200 1300M610 330L1600 1300M680 330L2000 1300M750 330L2400 1300M820 330L2800 1300M890 330L3200 1300M960 330L3600 1300M1030 330L4000 1300M1100 330L4400 1300M1170 330L4800 1300M1240 330L5200 1300M1310 330L5600 1300M1380 330L6000 1300M-2000 360H2800M-2000 410H2800M-2000 485H2800M-2000 600H2800M-2000 780H2800" stroke="#2b2119" stroke-width="3" fill="none"/>
+    <path d="M300 25h120v110H300z" fill="#ffe9a8"/>
+    <path d="M300 25L225 385H495L420 25z" fill="#ffe9a8" opacity=".12"/>
+    <path d="M235.0 363h250v22h-250z" fill="#4b3e33"/><path d="M243.0 351h234l8 12h-250z" fill="#8a735c"/><path d="M243.0 329h234v22h-234z" fill="#4b3e33"/><path d="M251.0 317h218l8 12h-234z" fill="#8a735c"/><path d="M251.0 295h218v22h-218z" fill="#4b3e33"/><path d="M259.0 283h202l8 12h-218z" fill="#8a735c"/><path d="M259.0 261h202v22h-202z" fill="#4b3e33"/><path d="M267.0 249h186l8 12h-202z" fill="#8a735c"/><path d="M267.0 227h186v22h-186z" fill="#4b3e33"/><path d="M275.0 215h170l8 12h-186z" fill="#8a735c"/><path d="M275.0 193h170v22h-170z" fill="#4b3e33"/><path d="M283.0 181h154l8 12h-170z" fill="#8a735c"/><path d="M283.0 159h154v22h-154z" fill="#4b3e33"/><path d="M291.0 147h138l8 12h-154z" fill="#8a735c"/><path d="M291.0 125h138v22h-138z" fill="#4b3e33"/><path d="M299.0 113h122l8 12h-138z" fill="#8a735c"/>
+    <g id="lockerPos"><g id="locker" class="click">
+      <rect x="125" y="160" width="92" height="225" fill="#55707a" stroke="#1d2a30" stroke-width="5"/>
+      <path d="M143 185h56M143 198h56M143 211h56M143 340h56M143 353h56" stroke="#1d2a30" stroke-width="5"/>
+      <rect x="192" y="258" width="10" height="34" rx="3" fill="#c5ccd0"/>
+    </g>
+    </g><g id="keys" class="click" data-target="keys">
+      <circle cx="585" cy="200" r="42" fill="transparent"/>
+      <path d="M585 165v18" stroke="#999" stroke-width="6"/>
+      <g stroke="#f0c23c" stroke-width="5" fill="none">
+        <circle cx="585" cy="195" r="13"/>
+        <path d="M580 207l-8 30h-9M591 207l7 32h-9"/>
+      </g>
+    </g>
+    <g id="broom" class="click">
+      <rect x="680" y="190" width="70" height="260" fill="transparent"/>
+      <path d="M735 200L712 380" stroke="#a8743c" stroke-width="10"/>
+      <path d="M695 372h36l14 74h-68z" fill="#d6b25e"/>
+    </g>
+    <path class="bar" d="M-810 -2000V2500M-680 -2000V2500M-550 -2000V2500M-420 -2000V2500M-290 -2000V2500M-160 -2000V2500M-30 -2000V2500M650 -2000V2500M780 -2000V2500M910 -2000V2500M1040 -2000V2500M1170 -2000V2500M1300 -2000V2500M1430 -2000V2500M1560 -2000V2500M-2000 30H235M515 30H2800M-2000 475H235M515 475H2800"/><path class="shine" d="M-810 -2000V2500M-680 -2000V2500M-550 -2000V2500M-420 -2000V2500M-290 -2000V2500M-160 -2000V2500M-30 -2000V2500M650 -2000V2500M780 -2000V2500M910 -2000V2500M1040 -2000V2500M1170 -2000V2500M1300 -2000V2500M1430 -2000V2500M1560 -2000V2500M-2000 30H235M515 30H2800M-2000 475H235M515 475H2800"/>
+    <g id="door">
+      <path class="bar" d="M235 -2000V2500M330 -2000V2500M425 -2000V2500M515 -2000V2500M235 30H515M235 475H515"/><path class="shine" d="M235 -2000V2500M330 -2000V2500M425 -2000V2500M515 -2000V2500M235 30H515M235 475H515"/>
+      <g id="lock" class="click" data-target="lock">
+        <circle cx="515" cy="300" r="42" fill="transparent"/>
+        <path d="M499 292v-16a16 16 0 0 1 32 0v16" stroke="#ccc" stroke-width="9" fill="none"/>
+        <rect x="488" y="290" width="54" height="46" rx="7" fill="#c9a227"/>
+        <circle cx="515" cy="310" r="6" fill="#000"/><path d="M515 310v14" stroke="#000" stroke-width="5"/>
+      </g>
+    </g>
+  </svg>
+  <div id="msg" role="status" hidden></div>
+  <div id="inv" hidden></div>
+  <button id="bag" aria-label="Inventory">🎒</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const icons = { broom:'🧹', key:'🔑' };
+let items = [], timer, audio;
+
+// one tone: pitch slides from f1 to f2 over dur seconds, starting after delay
+function tone(f1, f2, dur, type = 'sine', delay = 0, vol = .2, out) {
+  audio ||= new AudioContext();
+  audio.resume();
+  const t = audio.currentTime + delay, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f1, t);
+  o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(out || audio.destination);
+  o.start(t);
+  o.stop(t + dur);
+}
+
+function noise(dur, freq, delay = 0, vol = .3) {
+  audio ||= new AudioContext();
+  audio.resume();
+  const t = audio.currentTime + delay, src = audio.createBufferSource();
+  const buf = audio.createBuffer(1, audio.sampleRate * dur, audio.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const f = audio.createBiquadFilter(), g = audio.createGain();
+  f.type = 'bandpass';
+  f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  src.buffer = buf;
+  src.connect(f).connect(g).connect(audio.destination);
+  src.start(t);
+}
+
+function clink(delay, pitch = 1, vol = .08) {
+  noise(.04, 4000 * pitch, delay, vol * 3);
+  [2100, 3350, 4700].forEach(hz => tone(hz * pitch, hz * pitch * .98, .12, 'sine', delay, vol));
+}
+
+function creak(delay, dur) {
+  audio ||= new AudioContext();
+  const t = audio.currentTime + delay, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(35, t);
+  for (let x = .08; x < dur; x += .08)
+    o.frequency.linearRampToValueAtTime(30 + 50 * Math.sin(Math.PI * x / dur) + Math.random() * 30, t + x);
+  g.gain.setValueAtTime(.001, t);
+  g.gain.exponentialRampToValueAtTime(.9, t + .2);
+  g.gain.setValueAtTime(.9, t + dur - .3);
+  g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  [620, 1150, 1870, 2900].forEach(hz => {
+    const f = audio.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = hz;
+    f.Q.value = 18;
+    o.connect(f).connect(g);
+  });
+  g.connect(audio.destination);
+  o.start(t);
+  o.stop(t + dur);
+}
+
+// unoiled metal: a shrill tone roughened by fast modulation, jumping in pitch as the hinge catches
+function screech(delay, dur, base, rough, vol) {
+  audio ||= new AudioContext();
+  const t = audio.currentTime + delay;
+  const o = audio.createOscillator(), mod = audio.createOscillator();
+  const depth = audio.createGain(), g = audio.createGain();
+  o.type = 'sawtooth';
+  mod.frequency.value = rough;
+  depth.gain.value = base * .35;
+  mod.connect(depth).connect(o.frequency);
+  o.frequency.setValueAtTime(base, t);
+  g.gain.setValueAtTime(.001, t);
+  for (let x = .11; x < dur; x += .11) {
+    o.frequency.linearRampToValueAtTime(base * (.8 + Math.random() * .5), t + x);
+    g.gain.linearRampToValueAtTime(vol * (.35 + Math.random() * .65), t + x);
+  }
+  g.gain.linearRampToValueAtTime(.001, t + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  mod.start(t);
+  o.stop(t + dur);
+  mod.stop(t + dur);
+}
+
+const sounds = {
+  message: () => tone(440, 330, .2),
+  pickup:  () => { tone(520, 520, .1); tone(780, 780, .15, 'sine', .09); },
+  bag:     () => tone(200, 120, .12, 'triangle'),
+  wrong:   () => tone(150, 90, .3, 'square', 0, .1),
+  lock:    () => [0, .09, .17, .3, .38].forEach((d, i) => clink(d, i % 2 ? .5 : .6)),
+  // timed to start as the keys reach the floor
+  fall:    () => [.55, .6, .68, .74, .86, .95].forEach((d, i) => clink(d, [1, 1.25, .9, 1.15, 1.3, 1.05][i], .09 - i * .01)),
+  door:    () => {
+    // key slides in and turns
+    [0, .07, .13].forEach(d => clink(d, .8, .04));
+    [.35, .45].forEach(d => noise(.05, 1800, d, .6));
+    // the lock snaps open
+    noise(.08, 1200, .7, .9);
+    tone(240, 110, .12, 'square', .7, .15);
+    clink(.74, .55, .12);
+    // the metal door creaks open, then stops with a soft clank
+    screech(1.1, 1.1, 1150, 173, .11);   // high shriek
+    screech(1.8, 1.2, 760, 97, .12);     // second, lower squeal
+    screech(1.1, 1.9, 95, 23, .2);       // heavy groan of the weight
+    noise(1.9, 2600, 1.1, .12);          // rust grinding
+    creak(1.1, 1.9);
+    [130, 327, 509].forEach(hz => tone(hz, hz * .98, .7, 'triangle', 3, .09));
+    noise(.25, 250, 3, .9);
+    tone(70, 40, .6, 'sine', 3, .5);       // heavy thud
+  },
+  locker:  () => [0, .08, .17, .25, .34].forEach(d => { noise(.09, 700, d, .7); tone(190, 140, .09, 'square', d, .08); })
+};
+
+function say(text, sound = 'message') {
+  sounds[sound]();
+  $('msg').textContent = text;
+  $('msg').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => $('msg').hidden = true, 3000);
+}
+
+function draw() {
+  $('inv').innerHTML = items.length ? '' : 'Empty';
+  items.forEach(name => {
+    const b = document.createElement('button');
+    b.className = 'item';
+    b.textContent = icons[name];
+    b.setAttribute('aria-label', name);
+    b.onpointerdown = e => drag(e, name);
+    $('inv').append(b);
+  });
+}
+
+function drag(e, name) {
+  e.preventDefault();
+  const ghost = document.createElement('div');
+  ghost.id = 'ghost';
+  ghost.textContent = icons[name];
+  document.body.append(ghost);
+  const move = ev => { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; };
+  move(e);
+  $('inv').hidden = $('bag').hidden = true;
+
+  const end = ev => {
+    removeEventListener('pointermove', move);
+    removeEventListener('pointerup', end);
+    removeEventListener('pointercancel', end);
+    ghost.remove();
+    const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+    const target = hit && hit.closest('[data-target]');
+    if (ev.type === 'pointerup' && target) use(name, target.dataset.target);
+    else sounds.wrong();
+    $('inv').hidden = $('bag').hidden = false;
+    draw();
+  };
+  addEventListener('pointermove', move);
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+}
+
+function use(name, target) {
+  const keys = $('keys');
+  if (name === 'broom' && target === 'keys' && !keys.classList.contains('fallen')) {
+    keys.classList.add('fallen');
+    sounds.fall();
+  } else if (name === 'key' && target === 'lock') {
+    $('door').classList.add('open');
+    sounds.door();
+  } else { sounds.wrong(); return; }                          // wrong spot: keep the item
+  items = items.filter(i => i !== name);  // used items are gone for good
+}
+
+function take(name, element) {
+  element.classList.add('gone');
+  items.push(name);
+  sounds.pickup();
+  draw();
+}
+
+$('bag').onclick = () => { $('inv').hidden = !$('inv').hidden; sounds.bag(); };
+$('broom').onclick = () => take('broom', $('broom'));
+$('keys').onclick = () => {
+  if ($('keys').classList.contains('fallen')) take('key', $('keys'));
+  else say('Too far, I need a way to reach it');
+};
+$('lock').onclick = () => {
+  if (!$('door').classList.contains('open')) say('I need a key', 'lock');
+};
+$('locker').onclick = () => {
+  if (!$('door').classList.contains('open')) return say("I wonder what's inside");
+  say("It's shut, I need a way to pry it open", 'locker');
+  const locker = $('locker');
+  locker.classList.remove('shake');
+  locker.getBoundingClientRect();   // restarts the animation on every press
+  locker.classList.add('shake');
+};
+draw();
+</script>
+<button id="start">Click to start 🔊</button>
+<script>
+// keep the locker halfway between the left edge of the screen and the stairs
+function placeLocker() {
+  const leftEdge = Math.min(0, 400 - 250 * innerWidth / innerHeight);
+  $('lockerPos').setAttribute('transform', `translate(${(leftEdge + 235) / 2 - 171} 0)`);
+}
+addEventListener('resize', placeLocker);
+placeLocker();
+
+let musicOut, musicLoop, drones = [];
+
+function stopMusic() {
+  clearInterval(musicLoop);
+  drones.forEach(o => o.stop());
+  drones = [];
+  if (musicOut) musicOut.disconnect();
+}
+
+function newMusic() {
+  stopMusic();
+  audio ||= new AudioContext();
+  audio.resume();
+  musicOut = audio.createGain();
+  musicOut.connect(audio.destination);
+}
+
+// bouncy pop loop over the chords C, G, A minor, F
+function cheeryMusic() {
+  newMusic();
+  const chords = [[262,330,392],[196,247,294],[220,262,330],[175,220,262]];
+  let step = 0;
+  const play = () => {
+    const c = chords[Math.floor(step / 8) % 4], i = step % 8;
+    const note = c[[0,1,2,1,2,0,2,1][i]] * 2;
+    tone(note, note, .22, 'triangle', 0, .09, musicOut);
+    if (i % 4 === 0) tone(c[0] / 2, c[0] / 2, .4, 'sine', 0, .14, musicOut);
+    if (i % 4 === 2) c.forEach(n => tone(n, n, .15, 'sine', 0, .04, musicOut));
+    step++;
+  };
+  play();
+  musicLoop = setInterval(play, 230);
+}
+
+// low humming drone with an occasional distant chime
+function darkMusic() {
+  newMusic();
+  musicOut.gain.setValueAtTime(.001, audio.currentTime);
+  musicOut.gain.exponentialRampToValueAtTime(1, audio.currentTime + 3);
+  [[55,.09],[55.6,.09],[82.4,.04],[116.5,.02]].forEach(([hz, vol]) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = hz;
+    o.type = 'triangle';
+    g.gain.value = vol;
+    o.connect(g).connect(musicOut);
+    o.start();
+    drones.push(o);
+  });
+  musicLoop = setInterval(() => {
+    const hz = [220, 233, 311, 330][Math.floor(Math.random() * 4)];
+    tone(hz, hz * .98, 3.5, 'sine', 0, .035, musicOut);
+  }, 6000);
+}
+
+$('start').onclick = () => { $('start').remove(); cheeryMusic(); $('s1').focus(); };
+$('s3').addEventListener('change', darkMusic);
+</script>
+</body>
+</html>
